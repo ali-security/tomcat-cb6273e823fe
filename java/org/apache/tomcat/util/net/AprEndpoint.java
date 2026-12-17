@@ -25,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -647,6 +648,11 @@ public class AprEndpoint extends AbstractEndpoint<Long> implements SNICallBack {
 
     @Override
     public long getSslContext(String sniHostName) {
+        // Host names are case insensitive. Use lower case consistently so the
+        // SSLHostConfig selected here is the one the strict SNI check uses.
+        if (sniHostName != null) {
+            sniHostName = sniHostName.toLowerCase(Locale.ENGLISH);
+        }
         SocketWrapperBase<Long> socketWrapper = localWrapper.get();
         if (socketWrapper != null) {
             socketWrapper.setSniHostName(sniHostName);
